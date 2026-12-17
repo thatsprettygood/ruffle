@@ -95,6 +95,7 @@ impl ObjectHandle {
 #[collect(no_drop)]
 struct ObjectData<'gc> {
     native: NativeObject<'gc>,
+    default_proto: Option<Value<'gc>>,
     properties: PropertyMap<'gc, Property<'gc>>,
     interfaces: Option<Vec<Object<'gc>>>,
     watchers: PropertyMap<'gc, Watcher<'gc>>,
@@ -134,6 +135,7 @@ impl<'gc> Object<'gc> {
             context.gc(),
             RefLock::new(ObjectData {
                 native,
+                default_proto: proto,
                 properties: PropertyMap::new(),
                 interfaces: None,
                 watchers: PropertyMap::new(),
@@ -156,6 +158,7 @@ impl<'gc> Object<'gc> {
             gc_context,
             RefLock::new(ObjectData {
                 native: NativeObject::None,
+                default_proto: None,
                 properties: PropertyMap::new(),
                 interfaces: None,
                 watchers: PropertyMap::new(),
@@ -731,6 +734,10 @@ impl<'gc> Object<'gc> {
 
         self.get_data(istr!("__proto__"), activation)
             .unwrap_or(Value::Undefined)
+    }
+
+    pub(super) fn default_proto(self) -> Option<Value<'gc>> {
+        self.0.borrow().default_proto
     }
 
     /// Retrieve the `prototype` of this object, as if it was a function.

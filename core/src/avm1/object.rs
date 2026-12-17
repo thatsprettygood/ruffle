@@ -444,6 +444,20 @@ pub fn search_prototype<'gc>(
     this: Object<'gc>,
     call_resolve_fn: bool,
 ) -> Result<Option<(Value<'gc>, u8)>, Error<'gc>> {
+    if name != istr!("__proto__")
+        && let NativeObject::MovieClip(_)
+        | NativeObject::Button(_)
+        | NativeObject::EditText(_)
+        | NativeObject::Video(_) = this.native()
+        && let Some(Value::Object(default_proto)) = this.default_proto()
+        && !matches!(
+            this.get_data(istr!("__proto__"), activation),
+            Some(Value::Object(_))
+        )
+    {
+        this.set_data(istr!("__proto__"), Value::Object(default_proto), activation)?;
+    }
+
     let mut depth = 0;
     let orig_proto = proto;
 

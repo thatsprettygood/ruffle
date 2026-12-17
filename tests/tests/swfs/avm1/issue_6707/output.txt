@@ -1,0 +1,6 @@
+stage object before: object
+stage object healed by property lookup: function
+stage object after: object
+normal object bad: bad
+normal object missing property: undefined
+normal object after: bad
